@@ -36,6 +36,14 @@ const B = process.env.URL || "http://localhost:8799", OUT = process.env.SHOTS;
   await a.click("[data-side='1']"); await a.click("[data-t=force]"); await a.waitForSelector(".win");
   await c.reload(); await c.waitForSelector(".arena");
   await a.click("[data-do=bracket]"); await shot(a, "bracket"); await a.click("dialog [data-t=lobby]"); await c.waitForSelector(".lob");
+  // Watch tab: write-ins stay in their own tab, titles show a service, and the room remembers dinner
+  await c.click("[data-mode=any]"); await a.waitForSelector("[data-mode=film]"); await shot(a, "watch-lobby");
+  if (await a.$("[data-rm]")) throw "food write-in leaked into Watch";
+  await a.click("[data-mode=film]"); await a.click("[data-size='4']"); await a.waitForSelector("[data-size='4'][aria-pressed=true]");
+  await a.click("[data-t=start]"); await a.waitForSelector(".film .on"); await shot(a, "watch"); await shot(c, "watch-m");
+  await go("", 3); await a.waitForSelector("text=Tonight's plan"); await shot(a, "watch-done"); await shot(c, "watch-done-m");
+  await a.click("[data-t=lobby]"); await c.click("[data-mode=mix]"); await a.waitForSelector("[data-rm]");
+  const h = await mk({}); await h.goto(B); await h.click("text=Pick something to watch"); await h.fill("#nm", "Solo"); await h.click("#nf button"); await h.waitForSelector("[data-mode=binge]");
   for (const p of [a, c]) if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw "sideways scroll";
   console.log("errors", errs); await b.close(); if (errs.length) process.exit(1); console.log("PASS");
 })().catch(e => { console.error("FAIL", e); process.exit(1); });
